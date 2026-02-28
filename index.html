@@ -1,0 +1,206 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suryakiran Kitchen</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fdf8f0;
+    --warm-white: #fffef9;
+    --brown: #5c3d2e;
+    --dark-brown: #3a2418;
+    --amber: #d4821a;
+    --amber-light: #f0a940;
+    --sage: #7a9e7e;
+    --rust: #c0532a;
+    --light-tan: #f0e4cc;
+    --mid-tan: #e0c99a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Lato', sans-serif; background-color: var(--cream); color: var(--dark-brown); min-height: 100vh; }
+  header { background: var(--brown); position: relative; overflow: hidden; }
+  .header-texture { background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); padding: 2.5rem 2rem 2rem; text-align: center; }
+  .header-top { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 0.3rem; }
+  .leaf-icon { font-size: 1.5rem; }
+  header h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 3.2rem); color: var(--amber-light); letter-spacing: 1px; }
+  header p { color: var(--mid-tan); font-size: 0.95rem; font-weight: 300; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 1.5rem; }
+  .add-btn { background: var(--amber); color: white; border: none; padding: 0.75rem 2rem; font-family: 'Lato', sans-serif; font-size: 0.9rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; border-radius: 2px; transition: background 0.2s, transform 0.1s; }
+  .add-btn:hover { background: var(--amber-light); transform: translateY(-1px); }
+  .filters { background: var(--light-tan); border-bottom: 2px solid var(--mid-tan); padding: 1rem 2rem; display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; }
+  .filter-btn { background: transparent; border: 1.5px solid var(--brown); color: var(--brown); padding: 0.4rem 1rem; border-radius: 20px; font-family: 'Lato', sans-serif; font-size: 0.82rem; font-weight: 700; letter-spacing: 1px; cursor: pointer; transition: all 0.2s; text-transform: uppercase; }
+  .filter-btn:hover, .filter-btn.active { background: var(--brown); color: var(--cream); }
+  main { max-width: 1300px; margin: 2.5rem auto; padding: 0 1.5rem; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--brown); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem; }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--mid-tan); }
+  .recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.8rem; margin-bottom: 4rem; }
+  .empty-state { grid-column: 1/-1; text-align: center; padding: 4rem 2rem; color: #999; font-style: italic; font-family: 'Playfair Display', serif; font-size: 1.2rem; }
+  .loading-state { grid-column: 1/-1; text-align: center; padding: 4rem 2rem; color: var(--amber); font-family: 'Playfair Display', serif; font-size: 1.1rem; }
+  .spinner { display: inline-block; width: 2rem; height: 2rem; border: 3px solid var(--mid-tan); border-top-color: var(--amber); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 0.8rem; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .recipe-card { background: var(--warm-white); border: 1px solid var(--mid-tan); border-radius: 4px; overflow: hidden; cursor: pointer; transition: transform 0.25s, box-shadow 0.25s; animation: fadeUp 0.4s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  .recipe-card:hover { transform: translateY(-5px); box-shadow: 0 12px 35px rgba(92,61,46,0.15); }
+  .card-image { width: 100%; height: 200px; object-fit: cover; display: block; background: var(--light-tan); }
+  .card-image-placeholder { width: 100%; height: 200px; background: linear-gradient(135deg, var(--light-tan), var(--mid-tan)); display: flex; align-items: center; justify-content: center; font-size: 3.5rem; }
+  .card-body { padding: 1.2rem; }
+  .card-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+  .card-category { background: var(--sage); color: white; font-size: 0.7rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 0.2rem 0.6rem; border-radius: 2px; }
+  .card-author { font-size: 0.78rem; color: #999; font-style: italic; }
+  .card-title { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--dark-brown); margin-bottom: 0.4rem; line-height: 1.3; }
+  .card-desc { font-size: 0.85rem; color: #777; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card-footer { padding: 0.8rem 1.2rem; border-top: 1px solid var(--light-tan); display: flex; gap: 1rem; font-size: 0.78rem; color: #aaa; }
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100; backdrop-filter: blur(3px); padding: 1rem; overflow-y: auto; }
+  .overlay.open { display: flex; align-items: flex-start; justify-content: center; }
+  .modal { background: var(--warm-white); width: 100%; max-width: 650px; border-radius: 4px; overflow: hidden; margin: auto; animation: modalIn 0.3s ease; }
+  @keyframes modalIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+  .modal-header { background: var(--brown); padding: 1.5rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+  .modal-header h2 { font-family: 'Playfair Display', serif; color: var(--amber-light); font-size: 1.4rem; }
+  .close-btn { background: none; border: none; color: var(--mid-tan); font-size: 1.5rem; cursor: pointer; line-height: 1; padding: 0.2rem; transition: color 0.2s; }
+  .close-btn:hover { color: white; }
+  .modal-body { padding: 2rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-group { margin-bottom: 1.2rem; }
+  .form-group label { display: block; font-size: 0.78rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--brown); margin-bottom: 0.4rem; }
+  .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 0.65rem 0.9rem; border: 1.5px solid var(--mid-tan); border-radius: 3px; font-family: 'Lato', sans-serif; font-size: 0.92rem; color: var(--dark-brown); background: white; transition: border-color 0.2s; outline: none; }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--amber); }
+  .form-group textarea { resize: vertical; min-height: 100px; }
+  .image-upload-area { border: 2px dashed var(--mid-tan); border-radius: 3px; padding: 1.5rem; text-align: center; cursor: pointer; transition: border-color 0.2s, background 0.2s; position: relative; }
+  .image-upload-area:hover { border-color: var(--amber); background: #fffaf3; }
+  .image-upload-area input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+  .image-upload-area .upload-icon { font-size: 2rem; display: block; margin-bottom: 0.3rem; }
+  .image-upload-area p { font-size: 0.83rem; color: #999; }
+  .image-upload-area .preview-img { max-width: 100%; max-height: 150px; border-radius: 3px; margin-top: 0.8rem; }
+  .submit-btn { width: 100%; background: var(--rust); color: white; border: none; padding: 1rem; font-family: 'Lato', sans-serif; font-size: 0.9rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; border-radius: 3px; transition: background 0.2s; margin-top: 0.5rem; }
+  .submit-btn:hover { background: var(--amber); }
+  .submit-btn:disabled { background: #ccc; cursor: not-allowed; }
+  .view-modal { background: var(--warm-white); width: 100%; max-width: 750px; border-radius: 4px; overflow: hidden; margin: auto; animation: modalIn 0.3s ease; }
+  .view-header-img { width: 100%; height: 280px; object-fit: cover; display: block; }
+  .view-header-placeholder { width: 100%; height: 200px; background: linear-gradient(135deg, var(--light-tan), var(--mid-tan)); display: flex; align-items: center; justify-content: center; font-size: 5rem; }
+  .view-body { padding: 2rem; }
+  .view-meta-row { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+  .view-title { font-family: 'Playfair Display', serif; font-size: clamp(1.5rem, 4vw, 2.2rem); color: var(--dark-brown); line-height: 1.2; margin-bottom: 0.2rem; }
+  .view-author { font-style: italic; color: #999; font-size: 0.9rem; }
+  .view-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .badge { padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+  .badge-cat { background: var(--sage); color: white; }
+  .badge-time { background: var(--light-tan); color: var(--brown); }
+  .badge-serves { background: var(--light-tan); color: var(--brown); }
+  .view-desc { font-size: 1rem; color: #666; line-height: 1.7; margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--light-tan); }
+  .view-section-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--brown); margin-bottom: 1rem; }
+  .ingredients-list { list-style: none; margin-bottom: 1.5rem; columns: 2; gap: 1rem; }
+  .ingredients-list li { padding: 0.4rem 0; font-size: 0.9rem; border-bottom: 1px dotted var(--light-tan); break-inside: avoid; display: flex; align-items: center; gap: 0.5rem; color: #555; }
+  .ingredients-list li::before { content: '✦'; color: var(--amber); font-size: 0.5rem; flex-shrink: 0; }
+  .instructions-list { list-style: none; margin-bottom: 1.5rem; }
+  .instructions-list li { padding: 0.8rem 0 0.8rem 3rem; border-bottom: 1px solid var(--light-tan); font-size: 0.92rem; line-height: 1.6; color: #555; position: relative; }
+  .step-num { position: absolute; left: 0; top: 0.8rem; width: 2rem; height: 2rem; background: var(--brown); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; }
+  .view-close-bar { background: var(--light-tan); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+  .delete-btn { background: none; border: 1.5px solid #ddd; color: #bbb; padding: 0.5rem 1rem; border-radius: 3px; cursor: pointer; font-size: 0.8rem; font-family: 'Lato', sans-serif; transition: all 0.2s; }
+  .delete-btn:hover { border-color: var(--rust); color: var(--rust); }
+  .view-close-btn { background: var(--brown); color: white; border: none; padding: 0.6rem 1.5rem; border-radius: 3px; cursor: pointer; font-family: 'Lato', sans-serif; font-size: 0.85rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; transition: background 0.2s; }
+  .view-close-btn:hover { background: var(--amber); }
+  .search-bar { max-width: 450px; margin: 1.5rem auto; position: relative; }
+  .search-bar input { width: 100%; padding: 0.75rem 1rem 0.75rem 2.8rem; border: 1.5px solid var(--mid-tan); border-radius: 25px; font-family: 'Lato', sans-serif; font-size: 0.9rem; background: white; color: var(--dark-brown); outline: none; transition: border-color 0.2s; }
+  .search-bar input:focus { border-color: var(--amber); }
+  .search-icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #bbb; pointer-events: none; }
+  .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--dark-brown); color: white; padding: 0.75rem 1.5rem; border-radius: 25px; font-size: 0.85rem; z-index: 999; transition: transform 0.3s; pointer-events: none; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  footer { text-align: center; padding: 2rem; font-size: 0.8rem; color: #bbb; border-top: 1px solid var(--mid-tan); font-style: italic; }
+  @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } .ingredients-list { columns: 1; } .view-meta-row { flex-direction: column; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-texture">
+    <div class="header-top">
+      <span class="leaf-icon">🍃</span>
+      <h1>Suryakiran Kitchen</h1>
+      <span class="leaf-icon">🍃</span>
+    </div>
+    <p>Family recipes from the Suryakiran and wider loving family</p>
+    <button class="add-btn" onclick="openAddModal()">＋ Share a Recipe</button>
+  </div>
+</header>
+<div class="search-bar">
+  <span class="search-icon">🔍</span>
+  <input type="text" id="searchInput" placeholder="Search recipes or family members..." oninput="renderRecipes()">
+</div>
+<div class="filters">
+  <button class="filter-btn active" onclick="setFilter('All', this)">All</button>
+  <button class="filter-btn" onclick="setFilter('Breakfast', this)">Breakfast</button>
+  <button class="filter-btn" onclick="setFilter('Appetizer', this)">Appetizer</button>
+  <button class="filter-btn" onclick="setFilter('Main Dish', this)">Main Dish</button>
+  <button class="filter-btn" onclick="setFilter('Side Dish', this)">Side Dish</button>
+  <button class="filter-btn" onclick="setFilter('Soup', this)">Soup</button>
+  <button class="filter-btn" onclick="setFilter('Salad', this)">Salad</button>
+  <button class="filter-btn" onclick="setFilter('Dessert', this)">Dessert</button>
+  <button class="filter-btn" onclick="setFilter('Drink', this)">Drink</button>
+  <button class="filter-btn" onclick="setFilter('Other', this)">Other</button>
+</div>
+<main>
+  <div class="section-title">🍴 Family Recipes</div>
+  <div class="recipe-grid" id="recipeGrid">
+    <div class="loading-state"><div class="spinner"></div><div>Loading family recipes...</div></div>
+  </div>
+</main>
+<footer>Made with ❤️ for the Suryakiran family</footer>
+<div class="overlay" id="addOverlay" onclick="handleOverlayClick(event,'addOverlay')">
+  <div class="modal">
+    <div class="modal-header"><h2>Share Your Recipe</h2><button class="close-btn" onclick="closeAddModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Recipe Name *</label><input type="text" id="rName" placeholder="Grandma's Apple Pie"></div>
+        <div class="form-group"><label>Your Name *</label><input type="text" id="rAuthor" placeholder="Aunt Maria"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Category</label><select id="rCategory"><option>Main Dish</option><option>Appetizer</option><option>Breakfast</option><option>Side Dish</option><option>Soup</option><option>Salad</option><option>Dessert</option><option>Drink</option><option>Other</option></select></div>
+        <div class="form-group"><label>Emoji for Card</label><input type="text" id="rEmoji" placeholder="🥧" maxlength="2"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Cook Time</label><input type="text" id="rTime" placeholder="45 mins"></div>
+        <div class="form-group"><label>Serves</label><input type="text" id="rServes" placeholder="6 people"></div>
+      </div>
+      <div class="form-group"><label>Description</label><textarea id="rDesc" placeholder="A short story or description..."></textarea></div>
+      <div class="form-group"><label>Ingredients (one per line)</label><textarea id="rIngredients" placeholder="2 cups flour&#10;1 cup sugar" style="min-height:120px;"></textarea></div>
+      <div class="form-group"><label>Instructions (one step per line)</label><textarea id="rInstructions" placeholder="Preheat oven&#10;Mix ingredients" style="min-height:120px;"></textarea></div>
+      <div class="form-group">
+        <label>Photo</label>
+        <div class="image-upload-area">
+          <input type="file" id="rImage" accept="image/*" onchange="previewImage(event)">
+          <span class="upload-icon">📷</span>
+          <p>Click to upload a photo</p>
+          <img id="imagePreview" class="preview-img" style="display:none;">
+        </div>
+      </div>
+      <button class="submit-btn" id="submitBtn" onclick="submitRecipe()">Post Recipe to Family Kitchen</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="viewOverlay" onclick="handleOverlayClick(event,'viewOverlay')">
+  <div class="view-modal" id="viewModal"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, orderBy, query } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  const firebaseConfig = { apiKey: "AIzaSyC9ASLThWDM0eiB-ELo4kK-4vtpM7erSi4", authDomain: "suryakiran-kitchen.firebaseapp.com", projectId: "suryakiran-kitchen", storageBucket: "suryakiran-kitchen.firebasestorage.app", messagingSenderId: "586368742022", appId: "1:586368742022:web:80ac3d3074a857fd1e5707" };
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  let recipes = [], currentFilter = 'All', currentImageBase64 = null;
+  const q = query(collection(db, "recipes"), orderBy("timestamp", "desc"));
+  onSnapshot(q, (snapshot) => { recipes = snapshot.docs.map(d => ({ id: d.id, ...d.data() })); renderRecipes(); }, (error) => { document.getElementById('recipeGrid').innerHTML = '<div class="empty-state">⚠️ Could not connect. Please check your internet and refresh.</div>'; });
+  window.openAddModal = () => { document.getElementById('addOverlay').classList.add('open'); document.body.style.overflow = 'hidden'; };
+  window.closeAddModal = () => { document.getElementById('addOverlay').classList.remove('open'); document.body.style.overflow = ''; };
+  window.handleOverlayClick = (e, id) => { if (e.target.id === id) { document.getElementById(id).classList.remove('open'); document.body.style.overflow = ''; } };
+  window.setFilter = (f, btn) => { currentFilter = f; document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderRecipes(); };
+  window.previewImage = (e) => { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = ev => { const img = new Image(); img.onload = () => { const canvas = document.createElement('canvas'); const MAX = 800; let w = img.width, h = img.height; if (w > MAX) { h = Math.round(h * MAX / w); w = MAX; } if (h > MAX) { w = Math.round(w * MAX / h); h = MAX; } canvas.width = w; canvas.height = h; canvas.getContext('2d').drawImage(img, 0, 0, w, h); currentImageBase64 = canvas.toDataURL('image/jpeg', 0.75); const preview = document.getElementById('imagePreview'); preview.src = currentImageBase64; preview.style.display = 'block'; }; img.src = ev.target.result; }; reader.readAsDataURL(file); };
+  window.submitRecipe = async () => { const name = document.getElementById('rName').value.trim(); const author = document.getElementById('rAuthor').value.trim(); if (!name || !author) { showToast('Please enter a recipe name and your name.'); return; } const btn = document.getElementById('submitBtn'); btn.disabled = true; btn.textContent = 'Posting...'; try { await addDoc(collection(db, "recipes"), { name, author, category: document.getElementById('rCategory').value, emoji: document.getElementById('rEmoji').value || '🍽️', time: document.getElementById('rTime').value.trim() || '—', serves: document.getElementById('rServes').value.trim() || '—', desc: document.getElementById('rDesc').value.trim(), ingredients: document.getElementById('rIngredients').value.trim().split('\n').filter(l => l.trim()), instructions: document.getElementById('rInstructions').value.trim().split('\n').filter(l => l.trim()), image: currentImageBase64 || null, date: new Date().toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' }), timestamp: Date.now() }); showToast('✅ Recipe shared with the family!'); closeAddModal(); clearForm(); } catch(e) { showToast('❌ Error saving. Please try again.'); } btn.disabled = false; btn.textContent = 'Post Recipe to Family Kitchen'; };
+  window.deleteRecipe = async (id) => { if (!confirm('Remove this recipe?')) return; try { await deleteDoc(doc(db, "recipes", id)); closeViewModal(); showToast('Recipe removed.'); } catch(e) { showToast('❌ Could not delete.'); } };
+  window.viewRecipe = (id) => { const r = recipes.find(x => x.id === id); if (!r) return; document.getElementById('viewModal').innerHTML = `${r.image ? `<img class="view-header-img" src="${r.image}" alt="${r.name}">` : `<div class="view-header-placeholder">${r.emoji}</div>`}<div class="view-body"><div class="view-meta-row"><div><div class="view-title">${r.name}</div><div class="view-author">by ${r.author} · ${r.date}</div></div><div class="view-badges"><span class="badge badge-cat">${r.category}</span>${r.time !== '—' ? `<span class="badge badge-time">⏱ ${r.time}</span>` : ''}${r.serves !== '—' ? `<span class="badge badge-serves">👥 ${r.serves}</span>` : ''}</div></div>${r.desc ? `<div class="view-desc">${r.desc}</div>` : ''}${r.ingredients && r.ingredients.length ? `<div class="view-section-title">✦ Ingredients</div><ul class="ingredients-list">${r.ingredients.map(i => `<li>${i}</li>`).join('')}</ul>` : ''}${r.instructions && r.instructions.length ? `<div class="view-section-title">✦ Instructions</div><ol class="instructions-list">${r.instructions.map((step, n) => `<li><span class="step-num">${n+1}</span>${step}</li>`).join('')}</ol>` : ''}</div><div class="view-close-bar"><button class="delete-btn" onclick="deleteRecipe('${r.id}')">🗑 Delete Recipe</button><button class="view-close-btn" onclick="closeViewModal()">Close</button></div>`; document.getElementById('viewOverlay').classList.add('open'); document.body.style.overflow = 'hidden'; };
+  window.closeViewModal = () => { document.getElementById('viewOverlay').classList.remove('open'); document.body.style.overflow = ''; };
+  window.renderRecipes = () => { const search = document.getElementById('searchInput').value.toLowerCase(); const grid = document.getElementById('recipeGrid'); const filtered = recipes.filter(r => { const matchFilter = currentFilter === 'All' || r.category === currentFilter; const matchSearch = !search || r.name.toLowerCase().includes(search) || r.author.toLowerCase().includes(search) || (r.desc || '').toLowerCase().includes(search); return matchFilter && matchSearch; }); if (filtered.length === 0) { grid.innerHTML = '<div class="empty-state">No recipes yet — be the first to share one! 🥄</div>'; return; } grid.innerHTML = filtered.map((r, i) => `<div class="recipe-card" onclick="viewRecipe('${r.id}')" style="animation-delay:${i * 0.05}s">${r.image ? `<img class="card-image" src="${r.image}" alt="${r.name}">` : `<div class="card-image-placeholder">${r.emoji}</div>`}<div class="card-body"><div class="card-meta"><span class="card-category">${r.category}</span><span class="card-author">by ${r.author}</span></div><div class="card-title">${r.name}</div>${r.desc ? `<div class="card-desc">${r.desc}</div>` : ''}</div><div class="card-footer"><span>⏱ ${r.time}</span><span>👥 ${r.serves}</span><span>📅 ${r.date}</span></div></div>`).join(''); };
+  function clearForm() { ['rName','rAuthor','rEmoji','rTime','rServes','rDesc','rIngredients','rInstructions'].forEach(id => { document.getElementById(id).value = ''; }); document.getElementById('rCategory').selectedIndex = 0; document.getElementById('rImage').value = ''; document.getElementById('imagePreview').style.display = 'none'; currentImageBase64 = null; }
+  function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
+</script>
+</body>
+</html>
